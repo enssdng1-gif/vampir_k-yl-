@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vampir Köylü</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- HOŞGELDİN EKRANI -->
+        <section id="screen-welcome" class="screen active">
+            <h1 class="welcome-text glow">HOŞGELDİN</h1>
+            <div class="input-group">
+                <input type="text" id="player-name-input" placeholder="İsmini gir...">
+                <p class="hint">kendi isminizi girmeniz şiddetle önerilir</p>
+            </div>
+            <button id="btn-login" class="btn-primary glow-btn">GİRİŞ YAP</button>
+        </section>
+
+        <!-- ANA MENÜ -->
+        <section id="screen-menu" class="screen">
+            <div class="header" style="justify-content: center; margin-bottom: 40px;">
+                <h2 style="font-size: 28px;">Merhaba, <span id="display-name" class="highlight" style="color: var(--primary);"></span></h2>
+            </div>
+            <div class="menu-buttons" style="gap: 20px;">
+                <button id="btn-create-menu" class="btn-card blue-card">
+                    <div class="card-icon">🏠</div>
+                    <div class="card-content">
+                        <h3>Oda Oluştur</h3>
+                        <p>Yeni bir oyun odası oluştur</p>
+                    </div>
+                </button>
+                <button id="btn-list-menu" class="btn-card green-card">
+                    <div class="card-icon">🔍</div>
+                    <div class="card-content">
+                        <h3>Odaları Gör</h3>
+                        <p>Mevcut odaları ara ve katıl</p>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- ODA OLUŞTUR -->
+        <section id="screen-create" class="screen">
+            <div class="header">
+                <h2>Oda Oluştur</h2>
+                <button class="btn-back">⬅ Geri</button>
+            </div>
+            <div class="form-container">
+                <input type="text" id="create-room-name" placeholder="Oda İsmi">
+                <input type="password" id="create-room-password" placeholder="Şifre (Opsiyonel)">
+                
+                <div class="settings-group">
+                    <h3>Vampir Sayısı</h3>
+                    <div class="vampire-count-selector">
+                        <button class="vamp-count-btn active" data-val="1">1</button>
+                        <button class="vamp-count-btn" data-val="2">2</button>
+                        <button class="vamp-count-btn" data-val="3">3</button>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h3>Özel Roller</h3>
+                    
+                    <div class="role-toggle">
+                        <div class="role-header">
+                            <span class="role-icon">🩺</span>
+                            <span class="role-name">Doktor</span>
+                            <label class="switch">
+                                <input type="checkbox" id="role-doctor">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <p class="role-desc">Bu rol için en az 5 kişi gerekir. Doktor her turda birini korur. Kendini sadece 1 kez koruyabilir.</p>
+                    </div>
+
+                    <div class="role-toggle">
+                        <div class="role-header">
+                            <span class="role-icon">🏹</span>
+                            <span class="role-name">Avcı</span>
+                            <label class="switch">
+                                <input type="checkbox" id="role-hunter">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <p class="role-desc">Bu rol için en az 6 kişi gerekir. Avcı emin olduğu birini öldürebilir. Yanlış seçerse kendi ölür (1 hakkı var).</p>
+                    </div>
+
+                    <div class="role-toggle">
+                        <div class="role-header">
+                            <span class="role-icon">🔍</span>
+                            <span class="role-name">Dedektif</span>
+                            <label class="switch">
+                                <input type="checkbox" id="role-detective">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <p class="role-desc">Bu rol için en az 7 kişi gerekir. Dedektif birinin vampir olup olmadığını öğrenebilir (2 hakkı var).</p>
+                    </div>
+                </div>
+
+                <button id="btn-create-room" class="btn-primary">OLUŞTUR</button>
+            </div>
+        </section>
+
+        <!-- ODALARI GÖR -->
+        <section id="screen-rooms" class="screen">
+            <div class="header" style="justify-content: flex-start; gap: 10px; margin-bottom: 20px;">
+                <button class="btn-back" style="margin: 0; display: flex; align-items: center; gap: 5px;">&larr; Geri</button>
+                <h2 style="display: flex; align-items: center; gap: 10px; font-size: 24px;">🔍 Odaları Gör</h2>
+            </div>
+            
+            <div class="search-bar" style="display: flex; gap: 10px; margin-bottom: 20px; width: 100%;">
+                <input type="text" id="search-room-input" placeholder="Oda adı ile ara..." style="margin: 0; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;">
+                <button id="btn-search-room" class="btn-primary" style="width: auto; background: #3b82f6; border-radius: 8px;">Ara</button>
+            </div>
+
+            <div id="room-list-container" class="room-list">
+                <!-- Odalar buraya JS ile gelecek -->
+            </div>
+        </section>
+
+        <!-- LOBİ -->
+        <section id="screen-lobby" class="screen">
+            <div class="header">
+                <h2 id="lobby-room-name">Oda Adı</h2>
+                <button id="btn-leave-room" class="btn-danger-small">Ayrıl</button>
+            </div>
+            <div class="lobby-content">
+                <div class="players-section">
+                    <h3>Oyuncular (<span id="lobby-player-count">0</span>)</h3>
+                    <ul id="lobby-players-list" class="player-list"></ul>
+                </div>
+                <div class="chat-section">
+                    <div id="lobby-chat-messages" class="chat-messages"></div>
+                    <div class="chat-input-area">
+                        <input type="text" id="lobby-chat-input" placeholder="Mesaj yaz...">
+                        <button id="btn-lobby-send">Gönder</button>
+                    </div>
+                </div>
+            </div>
+            <button id="btn-start-game" class="btn-primary btn-large glow-btn hidden">OYUNU BAŞLAT</button>
+            <p id="lobby-wait-text" class="wait-text">Oda sahibinin başlatması bekleniyor...</p>
+        </section>
+
+        <!-- ROL DAĞITIMI -->
+        <section id="screen-role-reveal" class="screen">
+            <div id="role-rolling" class="role-anim-container">
+                <h1 class="pulse-text">ROLLER DAĞITILIYOR...</h1>
+            </div>
+            <div id="role-result" class="role-result-container hidden">
+                <h2 class="role-title">SEN BİR</h2>
+                <h1 id="reveal-role-name" class="role-name-display">KÖYLÜSÜN</h1>
+                <p id="reveal-role-desc" class="role-desc-display"></p>
+                <button id="btn-ready-role" class="btn-primary mt-4">Anladım</button>
+            </div>
+        </section>
+
+        <!-- GÜNDÜZ FAZI (SOHBET) -->
+        <section id="screen-day" class="screen">
+            <div class="header day-header">
+                <h2>☀️ Gündüz <span id="day-round-info"></span></h2>
+                <div id="day-timer" class="timer">02:00</div>
+            </div>
+            <div class="chat-section full-height">
+                <div id="day-chat-messages" class="chat-messages"></div>
+                <div class="chat-input-area">
+                    <input type="text" id="day-chat-input" placeholder="Tartışmaya katıl...">
+                    <button id="btn-day-send">Gönder</button>
+                </div>
+            </div>
+            <button id="btn-day-ready" class="btn-primary mt-4">SÜREYİ ATLA (HAZIR)</button>
+        </section>
+
+        <!-- OYLAMA FAZI -->
+        <section id="screen-voting" class="screen">
+            <div class="header">
+                <h2 class="blood-text">KİMİ ASALIM?</h2>
+                <div id="vote-timer" class="timer">00:20</div>
+            </div>
+            <div class="voting-container" style="flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-top: 20px;">
+                <button class="btn-users" onclick="toggleUserList('voting')">👥 KULLANICILAR</button>
+                <div id="voting-user-list" class="user-select-list hidden"></div>
+                <button id="btn-vote-skip" class="btn-secondary mt-4">KİMSE (Pas geç)</button>
+                <button id="btn-vote-submit" class="btn-primary hidden mt-4">OY KULLAN</button>
+            </div>
+        </section>
+
+        <!-- OYLAMA SONUÇLARI -->
+        <section id="screen-voting-results" class="screen">
+            <div class="role-anim-container">
+                <h1 class="pulse-text">OYLAMA SONUCU</h1>
+                <h2 id="vote-result-text" class="role-name-display glow" style="color: var(--primary);"></h2>
+            </div>
+        </section>
+
+        <!-- GECE FAZI -->
+        <section id="screen-night" class="screen">
+            <div class="night-overlay"></div>
+            <div class="header night-header">
+                <h2>🌙 Gece Fazı</h2>
+            </div>
+            
+            <!-- Bekleme Ekranı -->
+            <div id="night-waiting" class="night-view">
+                <div class="moon"></div>
+                <h3 id="night-wait-message" class="pulse-text">Bekleniyor...</h3>
+            </div>
+
+            <!-- Vampir Ekranı -->
+            <div id="night-vampire" class="night-view hidden">
+                <h3 class="blood-text">Kimi avlayacaksın?</h3>
+                <button class="btn-users" onclick="toggleUserList('vampire')">👥 KULLANICILAR</button>
+                <div id="vampire-user-list" class="user-select-list hidden"></div>
+                
+                <div id="vampire-chat-area" class="chat-section hidden" style="margin-top: 15px; width: 100%; height: 250px;">
+                    <h4 style="padding: 10px; background: rgba(220, 38, 38, 0.2);">🩸 Vampir Sohbeti</h4>
+                    <div id="vamp-chat-messages" class="chat-messages"></div>
+                    <div class="chat-input-area">
+                        <input type="text" id="vamp-chat-input" placeholder="Plan yap...">
+                        <button id="btn-vamp-send">Gönder</button>
+                    </div>
+                </div>
+                <button id="btn-vampire-ready" class="btn-primary hidden mt-4">HAZIR</button>
+            </div>
+
+            <!-- Doktor Ekranı -->
+            <div id="night-doctor" class="night-view hidden">
+                <h3 class="blue-text">Kimi koruyacaksın?</h3>
+                <button class="btn-users" onclick="toggleUserList('doctor')">👥 KULLANICILAR</button>
+                <div id="doctor-user-list" class="user-select-list hidden"></div>
+                <button id="btn-doctor-ready" class="btn-primary hidden mt-4">HAZIR</button>
+            </div>
+
+            <!-- Avcı Ekranı -->
+            <div id="night-hunter" class="night-view hidden">
+                <h3 class="green-text">Kimi vuracaksın?</h3>
+                <button class="btn-users" onclick="toggleUserList('hunter')">👥 KULLANICILAR</button>
+                <div id="hunter-user-list" class="user-select-list hidden"></div>
+                <button id="btn-hunter-skip" class="btn-secondary mt-4">KİMSE (Pas geç)</button>
+            </div>
+
+            <!-- Dedektif Ekranı -->
+            <div id="night-detective" class="night-view hidden">
+                <h3 class="yellow-text">Kimi araştıracaksın?</h3>
+                <p id="detective-chances" class="chances-text">Kalan hak: 2</p>
+                <button class="btn-users" onclick="toggleUserList('detective')">👥 KULLANICILAR</button>
+                <div id="detective-user-list" class="user-select-list hidden"></div>
+                <button id="btn-detective-skip" class="btn-secondary mt-4">KİMSE (Pas geç)</button>
+                
+                <div id="detective-result-modal" class="result-modal hidden">
+                    <h2 id="det-result-text"></h2>
+                    <button id="btn-det-ok" class="btn-primary">Tamam</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SABAH EKRANI (ÖLÜMLER) -->
+        <section id="screen-morning" class="screen">
+            <div class="sun-anim">☀️</div>
+            <h1 class="morning-title">SABAH OLDU</h1>
+            <div id="morning-deaths" class="deaths-list"></div>
+        </section>
+
+        <!-- OYUN SONU -->
+        <section id="screen-gameover" class="screen">
+            <h1 class="gold-text pulse-text">TEBRİKLER!</h1>
+            <h2 id="winner-team" class="winner-title"></h2>
+            <div class="winners-container">
+                <h3>Kazananlar:</h3>
+                <ul id="winners-list"></ul>
+            </div>
+            <button id="btn-back-to-menu" class="btn-primary btn-large mt-4">ANA MENÜYE DÖN</button>
+        </section>
+
+        <!-- Şifre Modalı -->
+        <div id="password-modal" class="modal hidden">
+            <div class="modal-content">
+                <h3>Oda Şifresi</h3>
+                <input type="password" id="join-password" placeholder="Şifre">
+                <div class="modal-buttons">
+                    <button id="btn-join-cancel" class="btn-secondary">İptal</button>
+                    <button id="btn-join-submit" class="btn-primary">Katıl</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Script yüklemeleri -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
