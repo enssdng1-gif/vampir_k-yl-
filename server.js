@@ -132,6 +132,17 @@ function removePlayerFromRoom(socket) {
   if (room.gameState) {
     if (player) {
       player.alive = false;
+      const role = player.role;
+      // If player disconnects during their turn, advance the phase
+      if (room.gameState.phase === 'night-vampire' && role === 'vampire' && getAliveVampires(room).length === 0) {
+          afterVampireTurn(room);
+      } else if (room.gameState.phase === 'night-doctor' && role === 'doctor') {
+          afterDoctorTurn(room);
+      } else if (room.gameState.phase === 'night-hunter' && role === 'hunter') {
+          afterHunterTurn(room);
+      } else if (room.gameState.phase === 'night-detective' && role === 'detective') {
+          resolveMorning(room);
+      }
     }
     checkWinCondition(room);
   }
@@ -149,7 +160,8 @@ function checkWinCondition(room) {
     clearGameTimer(room);
     room.gameState.phase = 'gameover';
     const winnerNames = aliveVillagers.map(p => p.name);
-    io.to(room.id).emit('game-over', { winner: 'villagers', winnerNames });
+    const allPlayers = [...room.players.values()].map(p => ({ name: p.name, role: p.role }));
+    io.to(room.id).emit('game-over', { winner: 'villagers', winnerNames, allPlayers });
     console.log(`[Room ${room.id}] Köylüler kazandı!`);
     room.gameState = null;
     return true;
@@ -160,7 +172,8 @@ function checkWinCondition(room) {
     clearGameTimer(room);
     room.gameState.phase = 'gameover';
     const winnerNames = aliveVampires.map(p => p.name);
-    io.to(room.id).emit('game-over', { winner: 'vampires', winnerNames });
+    const allPlayers = [...room.players.values()].map(p => ({ name: p.name, role: p.role }));
+    io.to(room.id).emit('game-over', { winner: 'vampires', winnerNames, allPlayers });
     console.log(`[Room ${room.id}] Vampirler kazandı!`);
     room.gameState = null;
     return true;

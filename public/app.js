@@ -180,13 +180,14 @@ document.getElementById('btn-leave-room').addEventListener('click', () => {
 function addChatMessage(containerId, data) {
     const container = document.getElementById(containerId);
     const div = document.createElement('div');
+    const timeStr = data.time ? `<span style="font-size: 10px; color: #64748b; margin-left: 5px;">${data.time}</span>` : '';
     if(data.type === 'system') {
         div.className = 'chat-msg msg-sys';
-        div.textContent = data.message;
+        div.innerHTML = `${data.message} ${timeStr}`;
     } else {
         const isMe = data.senderId === socket.id;
         div.className = `chat-msg ${isMe ? 'msg-me' : 'msg-other'}`;
-        div.innerHTML = `<div class="msg-sender">${isMe ? 'Sen' : data.sender}</div><div>${data.message}</div>`;
+        div.innerHTML = `<div class="msg-sender">${isMe ? 'Sen' : data.sender} ${timeStr}</div><div>${data.message}</div>`;
     }
     container.appendChild(div);
     container.scrollTop = container.scrollHeight;
@@ -229,6 +230,25 @@ socket.on('role-assigned', (data) => {
 document.getElementById('btn-ready-role').addEventListener('click', () => {
     // Sadece UI'ı kapatıp bekler
     document.getElementById('role-result').innerHTML = '<h2>Oyun Başlıyor...</h2>';
+});
+
+// Rol Hatırlatma Modalı İşlevleri
+document.getElementById('btn-show-role').addEventListener('click', () => {
+    if(!myRole) return;
+    const nameEl = document.getElementById('reminder-role-name');
+    const descEl = document.getElementById('reminder-role-desc');
+    
+    if(myRole === 'vampire') { nameEl.textContent = 'VAMPİR'; nameEl.style.color = 'var(--vampire)'; descEl.textContent = 'Sen bir Vampirsin! Her gece bir köylüyü öldürebilirsin. Diğer vampirlerle birlikte hareket et.'; }
+    else if(myRole === 'doctor') { nameEl.textContent = 'DOKTOR'; nameEl.style.color = 'var(--doctor)'; descEl.textContent = 'Sen bir Doktorsun! Her gece bir kişiyi vampir saldırısından koruyabilirsin. Kendini sadece bir kez koruyabilirsin.'; }
+    else if(myRole === 'hunter') { nameEl.textContent = 'AVCI'; nameEl.style.color = 'var(--hunter)'; descEl.textContent = 'Sen bir Avcısın! Gece bir kişiyi seçerek vampir olup olmadığını test edebilirsin. Vampirse onu öldürürsün, değilse sen ölürsün! Tek hakkın var.'; }
+    else if(myRole === 'detective') { nameEl.textContent = 'DEDEKTİF'; nameEl.style.color = 'var(--detective)'; descEl.textContent = 'Sen bir Dedektifsin! Gece bir kişiyi soruşturarak vampir olup olmadığını öğrenebilirsin. 2 hakkın var.'; }
+    else { nameEl.textContent = 'KÖYLÜ'; nameEl.style.color = 'var(--villager)'; descEl.textContent = 'Sen bir Köylüsün! Gündüz tartışmalarında vampirleri bulmaya çalış.'; }
+
+    document.getElementById('role-reminder-modal').classList.remove('hidden');
+});
+
+document.getElementById('btn-close-reminder').addEventListener('click', () => {
+    document.getElementById('role-reminder-modal').classList.add('hidden');
 });
 
 // ================= Gündüz Fazı =================
@@ -368,7 +388,9 @@ socket.on('vampire-turn', (data) => {
 document.getElementById('btn-vampire-ready').addEventListener('click', () => {
     if(!selectedTargetId) return alert('Bir kurban seçmelisin!');
     socket.emit('vampire-ready');
-    document.getElementById('btn-vampire-ready').classList.add('hidden');
+    const btn = document.getElementById('btn-vampire-ready');
+    btn.textContent = 'HEDEF ONAYLANDI (HAZIR)';
+    btn.style.background = 'var(--vampire)';
 });
 
 document.getElementById('btn-vamp-send').addEventListener('click', () => {
@@ -479,6 +501,24 @@ socket.on('game-over', (data) => {
     data.winnerNames.forEach(n => {
         ul.innerHTML += `<li>${n}</li>`;
     });
+
+    const allRolesUl = document.getElementById('all-roles-list');
+    allRolesUl.innerHTML = '';
+    if(data.allPlayers) {
+        data.allPlayers.forEach(p => {
+            let roleColor = 'var(--villager)';
+            let roleTR = 'Köylü';
+            if(p.role === 'vampire') { roleColor = 'var(--vampire)'; roleTR = 'Vampir'; }
+            else if(p.role === 'doctor') { roleColor = 'var(--doctor)'; roleTR = 'Doktor'; }
+            else if(p.role === 'hunter') { roleColor = 'var(--hunter)'; roleTR = 'Avcı'; }
+            else if(p.role === 'detective') { roleColor = 'var(--detective)'; roleTR = 'Dedektif'; }
+
+            const li = document.createElement('li');
+            li.style.marginBottom = '5px';
+            li.innerHTML = `<strong>${p.name}</strong> <span style="color:${roleColor}">- ${roleTR}</span>`;
+            allRolesUl.appendChild(li);
+        });
+    }
 });
 
 document.getElementById('btn-back-to-menu').addEventListener('click', () => {

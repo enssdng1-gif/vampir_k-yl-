@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vampir Köylü</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -163,7 +163,10 @@
         <section id="screen-day" class="screen">
             <div class="header day-header">
                 <h2>☀️ Gündüz <span id="day-round-info"></span></h2>
-                <div id="day-timer" class="timer">02:00</div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <button id="btn-show-role" class="btn-secondary" style="padding: 5px 10px; min-height: unset; font-size: 12px; width: auto;">Rolüm Neydi?</button>
+                    <div id="day-timer" class="timer">02:00</div>
+                </div>
             </div>
             <div class="chat-section full-height">
                 <div id="day-chat-messages" class="chat-messages"></div>
@@ -273,6 +276,10 @@
                 <h3>Kazananlar:</h3>
                 <ul id="winners-list"></ul>
             </div>
+            <div class="all-roles-container mt-4" style="text-align: left; background: rgba(0,0,0,0.4); padding: 15px; border-radius: 12px; max-height: 200px; overflow-y: auto; width: 100%;">
+                <h3 style="margin-bottom: 10px; text-align: center;">Tüm Roller</h3>
+                <ul id="all-roles-list" style="list-style: none; padding: 0; font-family: 'Inter', sans-serif; font-size: 14px;"></ul>
+            </div>
             <button id="btn-back-to-menu" class="btn-primary btn-large mt-4">ANA MENÜYE DÖN</button>
         </section>
 
@@ -285,6 +292,15 @@
                     <button id="btn-join-cancel" class="btn-secondary">İptal</button>
                     <button id="btn-join-submit" class="btn-primary">Katıl</button>
                 </div>
+            </div>
+        </div>
+
+        <!-- Rol Hatırlatma Modalı -->
+        <div id="role-reminder-modal" class="modal hidden">
+            <div class="modal-content" style="text-align: center;">
+                <h3 style="margin-bottom: 10px;">Sen Bir <span id="reminder-role-name"></span></h3>
+                <p id="reminder-role-desc" style="font-family: 'Inter', sans-serif; font-size: 14px; color: #ccc; margin-bottom: 20px;"></p>
+                <button id="btn-close-reminder" class="btn-primary">Kapat</button>
             </div>
         </div>
 
